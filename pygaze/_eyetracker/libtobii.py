@@ -1149,7 +1149,11 @@ class TobiiProTracker(BaseEyeTracker):
         Nothing	-- uses native log function to include a line
                    in the log file
         """
-        t = tr.get_system_time_stamp()
+        self._write_line(tr.get_system_time_stamp(), msg)
+
+    def _write_line(self, t, msg):
+        # write a line to the log file, timestamped with t (Tobii system
+        # time in microseconds) relative to the start of the log
         if not self.t0:
             self.t0 = t
             self._write_header()
@@ -1218,8 +1222,9 @@ class TobiiProTracker(BaseEyeTracker):
             round(right_pupil, ndigits=4),
             sample['right_pupil_validity'])
 
-        # Write buffer to the datafile
-        self.log(_write_buffer)
+        # Write buffer to the datafile, using the sample's own timestamp
+        # rather than the time at which the sample is written
+        self._write_line(sample['system_time_stamp'], _write_buffer)
 
     def close(self):
         """Closes the currently used log file.
