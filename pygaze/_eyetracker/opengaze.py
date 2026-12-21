@@ -11,7 +11,7 @@ import copy
 import time
 import socket
 import datetime
-import lxml.etree
+import xml.etree.ElementTree as ET
 from multiprocessing import Queue
 from threading import Event, Lock, Thread
 
@@ -328,11 +328,11 @@ class OpenGazeTracker:
 
         # Attempt to fix all malformed XML strings. (GazePoint frequently
         # manages to send malformed XML messages, which causes an error for
-        # lxml decoding.)
+        # XML decoding.)
         xml = re.sub(r'(=".+?")', r'\1 ', xml)
 
         # Parse the xml string.
-        e = lxml.etree.fromstring(xml)
+        e = ET.fromstring(xml)
     
         return (e.tag, e.attrib)
     
